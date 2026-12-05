@@ -6,6 +6,8 @@ The experiments use the **528-bus Mississippi topology (16h)** from the GridSFM 
 
 This repository is a research fork. The original model and topology solver pipeline remain Microsoft's work; the sampling notebooks, AC-OPF verifier, and density-grouped explainability notebooks implement the research extension.
 
+**Stable branch:** [`main`](https://github.com/punrong/GridSFM/tree/main). Use this branch for installation and reproducing the reported experiments. The `develop` branch is reserved for ongoing research and development.
+
 ## 1. Repository structure
 
 ```text
@@ -57,12 +59,12 @@ GridSFM/
 │   └── explainability/
 ├── .gitignore
 ├── LICENSE
-├── SECURITY.md
-├── requirements.txt
-└── README.md
+├── README.md                           # Project documentation and setup guide
+├── requirements.txt                    # Python dependencies; install from the root
+└── SECURITY.md
 ```
 
-The tree shows the intended layout, including generated/downloaded files. The notebook filenames above use their canonical names; if a downloaded copy has a timestamp or `(7)` suffix, keep the current repository name or rename it accordingly. The notebooks use relative paths (`../../`), so preserve the two-level `notebook/<mode>/` layout.
+The tree shows the repository layout, including files and directories created after downloading the dataset, generating the base graph, and running experiments. Keep `requirements.txt` at the repository root, alongside `README.md`; it is a tracked project file, not a generated output. The notebook filenames above use their canonical names; if a downloaded copy has a timestamp or `(7)` suffix, keep the current repository name or rename it accordingly. The notebooks use relative paths (`../../`), so preserve the two-level `notebook/<mode>/` layout.
 
 ## 2. Installation
 
@@ -83,18 +85,28 @@ julia --version
 make --version
 ```
 
-### 2.2. Clone the research branch
+### 2.2. Clone the repository
+
+Clone the stable `main` branch, which contains the research implementation documented in this README.
 
 ```bash
-git clone --branch develop https://github.com/punrong/GridSFM.git
+git clone --branch main https://github.com/punrong/GridSFM.git
 cd GridSFM
 ```
 
-If `develop` is not available remotely, obtain the research branch from its maintainer before continuing; the original `main` branch alone may not include these notebooks or the verifier. If you already have the research checkout, simply use that directory.
+If you already have a local checkout, review and preserve any uncommitted changes before switching to the stable branch:
+
+```bash
+git fetch origin
+git switch main
+git pull --ff-only origin main
+```
 
 All commands below start from the repository root unless otherwise indicated.
 
-### 2.3. Create the Python environment
+### 2.3. Install Python dependencies using `requirements.txt`
+
+The root-level [`requirements.txt`](requirements.txt) lists the Python packages required by the research notebooks and the local GridSFM model package. Run the following commands from `GridSFM/` (the directory containing `README.md`, `requirements.txt`, and `model/`). There is no need to install each Python dependency individually.
 
 ```bash
 python3.11 -m venv .venv
@@ -105,7 +117,7 @@ python -m pip check
 python -m ipykernel install --user --name gridsfm-xai --display-name "Python (GridSFM XAI)"
 ```
 
-`requirements.txt` installs the local `model/` package in editable mode, its inference dependencies, and the packages used by the research notebooks. KernelSHAP is implemented using `captum.attr.KernelShap`; `shap` is also imported for explanation visualization. The Python environment uses PyTorch, PyTorch Geometric, NumPy, SciPy, pandas, NetworkX, PyProj, Matplotlib, JuliaCall, and Jupyter.
+The command `python -m pip install -r requirements.txt` installs the local `model/` package in editable mode, its inference dependencies, and the packages used by the research notebooks. KernelSHAP is implemented using `captum.attr.KernelShap`; `shap` is also imported for explanation visualization. The Python environment uses PyTorch, PyTorch Geometric, NumPy, SciPy, pandas, NetworkX, PyProj, Matplotlib, JuliaCall, and Jupyter.
 
 For GPU execution, install a PyTorch build compatible with your CUDA driver and the GridSFM package's version constraints; see the [PyTorch installation guide](https://pytorch.org/get-started/locally/). The current upstream model declares `torch>=2.6,<2.9` and `torch-geometric>=2.5,<3`. No CUDA toolkit is required for CPU inference.
 
@@ -114,6 +126,8 @@ Check imports in the same environment used for Jupyter:
 ```bash
 python -c 'import torch, torch_geometric, gridsfm, captum, shap, pyproj, scipy, pandas, networkx, matplotlib; print("Imports OK"); print("CUDA available:", torch.cuda.is_available()); print("PROJ:", pyproj.datadir.get_data_dir())'
 ```
+
+Julia packages are not installed by `requirements.txt`; complete Section 2.4 before running the sampling notebooks. Download the required dataset and checkpoint in Section 3 before running experiments.
 
 The requirements are a dependency specification, not an exact lockfile of the original cluster environment. For reproducibility, record versions after confirming a successful run (e.g., `python -m pip freeze > environment-lock.txt`).
 

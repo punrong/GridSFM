@@ -1,0 +1,28 @@
+# Install from the repository root: python -m pip install -r requirements.txt
+# Recommended Python: 3.11 (notebook metadata: 3.11.5).
+# Local Microsoft GridSFM package; uses its own pyproject.toml dependencies.
+-e ./model
+
+# Model inference and numerical computing (upstream-compatible ranges)
+torch>=2.6,<2.9
+torch-geometric>=2.5,<3
+numpy>=1.24,<3
+scipy>=1.10,<2
+huggingface-hub>=0.34,<1
+
+# Sampling, density grouping, and explainability
+juliacall
+captum
+shap
+pandas
+networkx
+pyproj
+matplotlib>=3.7,<4
+
+# Notebook environment
+jupyterlab
+ipykernel
+ipython
+
+# Julia packages are installed separately; see README.md.
+# These are dependency ranges, not a validated environment lockfile.
